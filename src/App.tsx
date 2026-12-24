@@ -1,8 +1,8 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useState, type FormEvent, type MouseEvent } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
 import AuthDialog from './components/AuthDialog';
-import { ArrowRight, ArrowUpRight, BookOpen, Building2, CheckCircle2, GraduationCap, MapPin, ShieldCheck, Sparkles, Users, BriefcaseBusiness, Code2 } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Building2, CheckCircle2, GraduationCap, MapPin, ShieldCheck, Sparkles, Users, BriefcaseBusiness, Code2, FileText, ClipboardList, LogOut, PlusCircle, Globe, Send, Bell } from 'lucide-react';
 
 const features = [
   { icon: BriefcaseBusiness, title: 'Find attachment opportunities', text: 'Discover verified opportunities matched to your course, skills and preferred location.' },
@@ -10,145 +10,66 @@ const features = [
   { icon: GraduationCap, title: 'Build practical skills', text: 'Learn through courses, demonstrations, projects and industry-led training.' },
   { icon: Users, title: 'Coordinate assessments', text: 'Help institutions, lecturers and supervisors follow student progress and visits.' },
 ];
+const steps = [['01', 'Create your profile', 'Register as a student, institution, lecturer or company.'], ['02', 'Connect to opportunity', 'Find placements that fit your course and career direction.'], ['03', 'Learn and document', 'Keep your logbook, build skills and share progress with your supervisor.']];
 
-const steps = [
-  ['01', 'Create your profile', 'Register as a student, institution, lecturer or company.'],
-  ['02', 'Connect to opportunity', 'Find placements that fit your course and career direction.'],
-  ['03', 'Learn and document', 'Keep your logbook, build skills and share progress with your supervisor.'],
-];
-
-function App() {
-  const [authMode, setAuthMode] = useState<'signup' | 'login' | null>(null);
-  const [currentUser, setCurrentUser] = useState<User | null>(null);
-  useEffect(() => {
-    if (!supabase) return;
-    supabase.auth.getSession().then(({ data }) => setCurrentUser(data.session?.user ?? null));
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setCurrentUser(session?.user ?? null));
-    return () => listener.subscription.unsubscribe();
-  }, []);
-  const openSignup = (event: MouseEvent<HTMLAnchorElement>) => { event.preventDefault(); setAuthMode('signup'); };
-  const openLogin = (event: React.MouseEvent<HTMLAnchorElement>) => { event.preventDefault(); setAuthMode('login'); };
-  return (
-    <div className="site-shell">
-      <header className="topbar">
-        <a className="brand" href="#" aria-label="Kenya Attachment Platform home">
-          <img className="brand-logo" src={`${import.meta.env.BASE_URL}enemind-logo.webp`} alt="Enemind" />
-        </a>
-        <nav className="nav-links">
-          <a href="#how-it-works">How it works</a>
-          <a href="#features">Platform features</a>
-          <a href="#companies">For companies</a>
-          <a href="#skills">Skills academy</a>
-        </nav>
-        <div className="nav-actions">
-          <a className="login-link" href="#login" onClick={openLogin}>{currentUser ? 'Account' : 'Log in'}</a>
-          <a className="button button-small" href="#signup" onClick={openSignup}>Get started <ArrowUpRight size={16} /></a>
-        </div>
-      </header>
-
-      <main>
-        <section className="hero">
-          <div className="hero-content">
-            <div className="eyebrow"><Sparkles size={15} /> A connected future for work-based learning</div>
-            <h1>From campus<br />to <span>career.</span></h1>
-            <p className="hero-copy">One national platform connecting students, institutions and employers for industrial attachment, practical skills and career growth.</p>
-            <div className="hero-actions">
-              <a className="button" href="#signup" onClick={openSignup}>Explore the platform <ArrowRight size={17} /></a>
-              <a className="text-link" href="#companies">I'm a company <ArrowUpRight size={16} /></a>
-            </div>
-            <div className="hero-trust">
-              <span><CheckCircle2 size={16} /> Student-centred</span>
-              <span><CheckCircle2 size={16} /> Institution-connected</span>
-              <span><CheckCircle2 size={16} /> Employer-ready</span>
-            </div>
-          </div>
-          <div className="hero-visual">
-            <div className="visual-glow" />
-            <div className="visual-card card-main">
-              <div className="card-topline"><span className="live-dot" /> ATTACHMENT JOURNEY</div>
-              <div className="journey-title">Your next chapter<br />starts here.</div>
-              <div className="journey-progress"><span /></div>
-              <div className="journey-meta"><span>Profile progress</span><strong>75%</strong></div>
-              <div className="mini-opportunity">
-                <div className="mini-icon"><Building2 size={19} /></div>
-                <div><strong>Industrial placement</strong><small>Opportunities matched to you</small></div>
-                <ArrowUpRight size={17} />
-              </div>
-            </div>
-            <div className="floating-card floating-top"><span className="float-icon"><ShieldCheck size={18} /></span><span><strong>Verified pathways</strong><small>Trusted connections</small></span></div>
-            <div className="floating-card floating-bottom"><span className="float-icon green"><BookOpen size={18} /></span><span><strong>Skills that matter</strong><small>Learn. Practise. Grow.</small></span></div>
-            <div className="visual-caption"><MapPin size={14} /> Connecting opportunities across Kenya</div>
-          </div>
-        </section>
-
-        <section className="audience-strip" aria-label="Platform users">
-          <span>BUILT FOR THE WHOLE ATTACHMENT ECOSYSTEM</span>
-          <div><GraduationCap /> Students</div><div><Building2 /> Institutions</div><div><BriefcaseBusiness /> Employers</div><div><Users /> Supervisors</div>
-        </section>
-
-        <section className="section features-section" id="features">
-          <div className="section-heading">
-            <span className="section-kicker">ONE CONNECTED PLATFORM</span>
-            <h2>Everything your attachment journey needs.</h2>
-            <p>Bring the people, tools and opportunities around practical learning into one organised experience.</p>
-          </div>
-          <div className="feature-grid">
-            {features.map(({ icon: Icon, title, text }) => (
-              <article className="feature-card" key={title}>
-                <div className="feature-icon"><Icon size={22} /></div>
-                <h3>{title}</h3><p>{text}</p><a href="#signup" onClick={openSignup}>Explore feature <ArrowUpRight size={15} /></a>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="workflow-section" id="how-it-works">
-          <div className="workflow-inner">
-            <div className="section-heading align-left">
-              <span className="section-kicker">A CLEARER JOURNEY</span>
-              <h2>Make every step<br />count.</h2>
-              <p>From the first application to the final assessment, keep your attachment journey moving forward.</p>
-            </div>
-            <div className="steps-list">
-              {steps.map(([number, title, text]) => <div className="step" key={number}><span>{number}</span><div><h3>{title}</h3><p>{text}</p></div></div>)}
-            </div>
-          </div>
-        </section>
-
-        <section className="company-section" id="companies">
-          <div className="company-copy">
-            <span className="section-kicker">FOR EMPLOYERS & INDUSTRY</span>
-            <h2>Bring your opportunities to the next generation.</h2>
-            <p>Publish attachment vacancies, receive structured applications and work with institutions to support emerging talent.</p>
-            <ul><li><CheckCircle2 /> Publish course-specific opportunities</li><li><CheckCircle2 /> Review and manage applications</li><li><CheckCircle2 /> Connect your website through our Company API</li></ul>
-            <a className="button" href="#signup" onClick={openSignup}>Explore company portal <ArrowRight size={17} /></a>
-          </div>
-          <div className="api-panel">
-            <div className="api-panel-head"><div><Code2 size={18} /> COMPANY API</div><span>INTEGRATION READY</span></div>
-            <p className="api-title">Your careers page.<br /><strong>Connected to opportunity.</strong></p>
-            <div className="code-window">
-              <div className="code-dots"><i /><i /><i /><span>GET /v1/opportunities</span></div>
-              <pre><code><span className="code-purple">fetch</span>(<span className="code-green">'https://api.example.ke/v1/opportunities'</span>, {'{'}{ '\n' }  headers: {'{'}{ '\n' }    <span className="code-blue">'Authorization'</span>: <span className="code-green">'Bearer YOUR_API_KEY'</span>{ '\n' }  {'}'}{ '\n'}{'}'});</code></pre>
-            </div>
-            <div className="api-note"><ShieldCheck size={17} /> Secure company access with scoped API keys and usage controls.</div>
-          </div>
-        </section>
-
-        <section className="skills-section" id="skills">
-          <div><span className="section-kicker">SKILLS ACADEMY</span><h2>Learn it. Practise it.<br /><span>Prove it.</span></h2><p>Build practical, job-ready skills through guided learning, projects and industry mentorship.</p></div>
-          <div className="skills-badge"><BookOpen size={24} /><span>Practical learning</span><strong>for every career path</strong></div>
-        </section>
-
-        <section className="cta-section" id="get-started">
-          <div><span className="section-kicker">YOUR NEXT STEP STARTS HERE</span><h2>Let's build a stronger bridge<br />between learning and work.</h2></div>
-          <a className="button button-light" href="mailto:hello@kenyaattachment.org">Get in touch <ArrowUpRight size={17} /></a>
-        </section>
-      </main>
-
-      {authMode && <AuthDialog initialMode={authMode} onClose={() => setAuthMode(null)} />}
-      <footer className="footer"><a className="brand" href="#"><span className="brand-mark"><GraduationCap size={22} /></span><span>Kenya<span className="brand-accent">Attach</span></span></a><p>Connecting education, industry and opportunity.</p><span>© {new Date().getFullYear()} Kenya Attachment Platform</span></footer>
-    </div>
-  );
+function WebsiteRequestForm() {
+  const [values, setValues] = useState({ organisation_name:'', organisation_type:'company', contact_name:'', contact_email:'', contact_phone:'', county:'', town:'', website_needs:'', budget_range:'need_guidance' });
+  const [busy,setBusy]=useState(false); const [message,setMessage]=useState(''); const [error,setError]=useState('');
+  const change=(key:string,value:string)=>setValues(v=>({...v,[key]:value}));
+  async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setMessage('');setError('');
+    if(!supabase){setError('The request service is not configured. Please contact the platform team.');setBusy(false);return;}
+    const {error:e2}=await supabase.from('website_build_requests').insert({...values,owner_id:null});
+    if(e2)setError(e2.message);else{setMessage('Your website request has been received. Our team will contact you to discuss your needs.');setValues({organisation_name:'',organisation_type:'company',contact_name:'',contact_email:'',contact_phone:'',county:'',town:'',website_needs:'',budget_range:'need_guidance'});}
+    setBusy(false);
+  }
+  return <section className="website-service" id="website-service"><div className="website-service-copy"><span className="section-kicker">WE HELP ORGANISATIONS GET ONLINE</span><h2>No website? We'll help you build one.</h2><p>Companies, schools, colleges and hospitals offering attachment opportunities can request a professional website from our team. We'll discuss your goals, pages, features and budget before preparing a proposal.</p><div className="website-benefits"><span><Globe/> Organisation website</span><span><BriefcaseBusiness/> Careers and attachment pages</span><span><ShieldCheck/> Enquiry and contact forms</span></div><p className="website-note">Submitting a request is free and does not commit you to purchasing a website.</p></div>
+  <form className="website-request-form" onSubmit={submit}><h3>Request a website</h3><p>Tell us a little about your organisation.</p>
+    <div className="form-two"><label>Organisation name<input required value={values.organisation_name} onChange={e=>change('organisation_name',e.target.value)} placeholder="Organisation name"/></label><label>Organisation type<select value={values.organisation_type} onChange={e=>change('organisation_type',e.target.value)}><option value="company">Company</option><option value="school">School</option><option value="college">College / TVET</option><option value="hospital">Hospital</option><option value="clinic">Clinic</option><option value="other">Other</option></select></label></div>
+    <div className="form-two"><label>Contact person<input required value={values.contact_name} onChange={e=>change('contact_name',e.target.value)} placeholder="Your name"/></label><label>Phone number<input required value={values.contact_phone} onChange={e=>change('contact_phone',e.target.value)} placeholder="+254..."/></label></div>
+    <label>Email address<input type="email" required value={values.contact_email} onChange={e=>change('contact_email',e.target.value)} placeholder="name@organisation.co.ke"/></label>
+    <div className="form-two"><label>County<input required value={values.county} onChange={e=>change('county',e.target.value)} placeholder="County"/></label><label>Town<input value={values.town} onChange={e=>change('town',e.target.value)} placeholder="Town / area"/></label></div>
+    <label>What would you like your website to do?<textarea required minLength={10} rows={4} value={values.website_needs} onChange={e=>change('website_needs',e.target.value)} placeholder="For example: organisation profile, services, attachment vacancies, careers page, contact form..."/></label>
+    <label>Estimated budget<select value={values.budget_range} onChange={e=>change('budget_range',e.target.value)}><option value="need_guidance">I need guidance</option><option value="under_15000">Below KSh 15,000</option><option value="15000_40000">KSh 15,000–40,000</option><option value="40000_80000">KSh 40,000–80,000</option><option value="above_80000">Above KSh 80,000</option></select></label>
+    {error&&<p className="auth-error">{error}</p>}{message&&<p className="auth-success">{message}</p>}
+    <button className="button auth-submit" disabled={busy}>{busy?'Sending request…':'Submit website request'} <Send size={16}/></button>
+  </form></section>;
 }
 
+function StudentDashboard({user,onBack}:{user:User;onBack:()=>void}) {
+  const [profile,setProfile]=useState<any>(null); const [applications,setApplications]=useState<any[]>([]); const [entries,setEntries]=useState<any[]>([]); const [loading,setLoading]=useState(true); const [error,setError]=useState('');
+  useEffect(()=>{let active=true;(async()=>{if(!supabase)return;
+    const [p,a,l]=await Promise.all([
+      supabase.from('profiles').select('display_name,email,phone').eq('id',user.id).maybeSingle(),
+      supabase.from('applications').select('id,status,submitted_at,opportunities(title,county,town,companies(name))').eq('student_id',user.id).order('submitted_at',{ascending:false}).limit(8),
+      supabase.from('logbook_entries').select('id,entry_date,activities,review_status').eq('student_id',user.id).order('entry_date',{ascending:false}).limit(5)
+    ]);
+    if(!active)return;if(p.error||a.error||l.error)setError('Some dashboard information could not be loaded. Please refresh or contact support.');
+    setProfile(p.data);setApplications(a.data??[]);setEntries(l.data??[]);setLoading(false);
+  })();return()=>{active=false}},[user.id]);
+  async function signOut(){await supabase?.auth.signOut();}
+  return <div className="dashboard-shell"><header className="dashboard-top"><a className="brand" href="#" onClick={e=>{e.preventDefault();onBack()}}><span className="brand-mark"><GraduationCap/></span><span>Kenya<span className="brand-accent">Attach</span></span></a><div><span className="dashboard-user">{profile?.display_name||user.email}</span><button className="dashboard-logout" onClick={signOut}><LogOut size={16}/> Sign out</button></div></header>
+    <main className="dashboard-main"><div className="dashboard-welcome"><div><span className="section-kicker">STUDENT WORKSPACE</span><h1>Welcome back, {profile?.display_name?.split(' ')[0]||'student'}.</h1><p>Keep your attachment journey moving forward.</p></div><span className="student-pill"><GraduationCap size={16}/> Student account</span></div>
+    {error&&<p className="auth-error">{error}</p>}{loading?<p>Loading your workspace…</p>:<>
+    <div className="dashboard-stats"><article><span>Applications</span><strong>{applications.length}</strong><small>Recent submissions</small></article><article><span>Logbook entries</span><strong>{entries.length}</strong><small>Recent activity records</small></article><article><span>Profile</span><strong>{profile?.display_name?'Started':'Pending'}</strong><small>Complete your student details</small></article></div>
+    <div className="dashboard-grid"><section className="dashboard-panel"><div className="panel-heading"><div><BriefcaseBusiness/><h2>My applications</h2></div><button onClick={onBack}>Explore platform <ArrowUpRight size={15}/></button></div>{applications.length===0?<div className="empty-state"><BriefcaseBusiness/><strong>No applications yet</strong><p>When you apply for an attachment opportunity, its progress will appear here.</p></div>:applications.map((a:any)=><article className="dashboard-row" key={a.id}><div><strong>{a.opportunities?.title||'Attachment opportunity'}</strong><small>{a.opportunities?.companies?.name||'Employer'} · {a.opportunities?.town||a.opportunities?.county||'Kenya'}</small></div><span className="status-chip">{a.status?.replaceAll('_',' ')}</span></article>)}</section>
+    <section className="dashboard-panel"><div className="panel-heading"><div><BookOpen/><h2>My logbook</h2></div><span className="muted-small">Latest entries</span></div>{entries.length===0?<div className="empty-state"><FileText/><strong>Your logbook starts here</strong><p>After your placement is confirmed, record your daily work and skills here.</p></div>:entries.map((entry:any)=><article className="dashboard-row" key={entry.id}><div><strong>{new Date(entry.entry_date).toLocaleDateString()}</strong><small>{entry.activities}</small></div><span className="status-chip">{entry.review_status}</span></article>)}</section></div>
+    <section className="dashboard-panel quick-panel"><div className="panel-heading"><div><ClipboardList/><h2>Next steps</h2></div></div><div className="quick-actions"><div><CheckCircle2/><strong>Complete your profile</strong><p>Add your institution, course, year of study and preferred attachment dates.</p></div><div><FileText/><strong>Prepare your documents</strong><p>Keep your CV, school attachment letter and NITA form ready for applications.</p></div><div><Bell/><strong>Watch for updates</strong><p>Check application decisions and messages from employers and supervisors.</p></div></div></section></>}</main></div>;
+}
+
+function App() {
+  const [authMode,setAuthMode]=useState<'signup'|'login'|null>(null);const [currentUser,setCurrentUser]=useState<User|null>(null);const [dashboard,setDashboard]=useState(false);
+  useEffect(()=>{if(!supabase)return;supabase.auth.getSession().then(({data})=>setCurrentUser(data.session?.user??null));const {data:listener}=supabase.auth.onAuthStateChange((_event,session)=>{setCurrentUser(session?.user??null);if(!session)setDashboard(false)});return()=>listener.subscription.unsubscribe()},[]);
+  const openSignup=(event:MouseEvent<HTMLAnchorElement>)=>{event.preventDefault();setAuthMode('signup')};const openLogin=(event:MouseEvent<HTMLAnchorElement>)=>{event.preventDefault();setAuthMode('login')};
+  if(currentUser&&dashboard&&currentUser.user_metadata?.account_type==='student')return <StudentDashboard user={currentUser} onBack={()=>setDashboard(false)}/>;
+  return <div className="site-shell"><header className="topbar"><a className="brand" href="#" aria-label="Kenya Attachment Platform home"><img className="brand-logo" src={`${import.meta.env.BASE_URL}enemind-logo.webp`} alt="Enemind"/></a><nav className="nav-links"><a href="#how-it-works">How it works</a><a href="#features">Platform features</a><a href="#companies">For companies</a><a href="#website-service">Website services</a><a href="#skills">Skills academy</a></nav><div className="nav-actions">{currentUser?<button className="login-link" onClick={()=>setDashboard(true)}>My dashboard</button>:<a className="login-link" href="#login" onClick={openLogin}>Log in</a>}<a className="button button-small" href="#signup" onClick={openSignup}>Get started <ArrowUpRight size={16}/></a></div></header>
+  <main><section className="hero"><div className="hero-content"><div className="eyebrow"><Sparkles size={15}/> A connected future for work-based learning</div><h1>From campus<br/>to <span>career.</span></h1><p className="hero-copy">One national platform connecting students, institutions and employers for industrial attachment, practical skills and career growth.</p><div className="hero-actions"><a className="button" href="#signup" onClick={openSignup}>Explore the platform <ArrowRight size={17}/></a><a className="text-link" href="#companies">I'm a company <ArrowUpRight size={16}/></a></div><div className="hero-trust"><span><CheckCircle2 size={16}/> Student-centred</span><span><CheckCircle2 size={16}/> Institution-connected</span><span><CheckCircle2 size={16}/> Employer-ready</span></div></div><div className="hero-visual"><div className="visual-glow"/><div className="visual-card card-main"><div className="card-topline"><span className="live-dot"/> ATTACHMENT JOURNEY</div><div className="journey-title">Your next chapter<br/>starts here.</div><div className="journey-progress"><span/></div><div className="journey-meta"><span>Profile progress</span><strong>75%</strong></div><div className="mini-opportunity"><div className="mini-icon"><Building2 size={19}/></div><div><strong>Industrial placement</strong><small>Opportunities matched to you</small></div><ArrowUpRight size={17}/></div></div><div className="floating-card floating-top"><span className="float-icon"><ShieldCheck size={18}/></span><span><strong>Verified pathways</strong><small>Trusted connections</small></span></div><div className="floating-card floating-bottom"><span className="float-icon green"><BookOpen size={18}/></span><span><strong>Skills that matter</strong><small>Learn. Practise. Grow.</small></span></div><div className="visual-caption"><MapPin size={14}/> Connecting opportunities across Kenya</div></div></section>
+  <section className="audience-strip"><span>BUILT FOR THE WHOLE ATTACHMENT ECOSYSTEM</span><div><GraduationCap/> Students</div><div><Building2/> Institutions</div><div><BriefcaseBusiness/> Employers</div><div><Users/> Supervisors</div></section>
+  <section className="section features-section" id="features"><div className="section-heading"><span className="section-kicker">ONE CONNECTED PLATFORM</span><h2>Everything your attachment journey needs.</h2><p>Bring the people, tools and opportunities around practical learning into one organised experience.</p></div><div className="feature-grid">{features.map(({icon:Icon,title,text})=><article className="feature-card" key={title}><div className="feature-icon"><Icon size={22}/></div><h3>{title}</h3><p>{text}</p><a href="#signup" onClick={openSignup}>Explore feature <ArrowUpRight size={15}/></a></article>)}</div></section>
+  <section className="workflow-section" id="how-it-works"><div className="workflow-inner"><div className="section-heading align-left"><span className="section-kicker">A CLEARER JOURNEY</span><h2>Make every step<br/>count.</h2><p>From the first application to the final assessment, keep your attachment journey moving forward.</p></div><div className="steps-list">{steps.map(([number,title,text])=><div className="step" key={number}><span>{number}</span><div><h3>{title}</h3><p>{text}</p></div></div>)}</div></div></section>
+  <section className="company-section" id="companies"><div className="company-copy"><span className="section-kicker">FOR EMPLOYERS & INDUSTRY</span><h2>Bring your opportunities to the next generation.</h2><p>Publish attachment vacancies, receive structured applications and work with institutions to support emerging talent.</p><ul><li><CheckCircle2/> Publish course-specific opportunities</li><li><CheckCircle2/> Review and manage applications</li><li><CheckCircle2/> Connect your website through our Company API</li></ul><a className="button" href="#signup" onClick={openSignup}>Explore company portal <ArrowRight size={17}/></a></div><div className="api-panel"><div className="api-panel-head"><div><Code2 size={18}/> COMPANY API</div><span>API ROADMAP</span></div><p className="api-title">Your careers page.<br/><strong>Connected to opportunity.</strong></p><div className="code-window"><div className="code-dots"><i/><i/><i/><span>GET /v1/opportunities</span></div><pre><code>fetch('https://api.example.ke/v1/opportunities', {'{'}\n  headers: {'{'}\n    'Authorization': 'Bearer YOUR_API_KEY'\n  {'}'}\n{'}'});</code></pre></div><div className="api-note"><ShieldCheck size={17}/> Secure company access with scoped API keys and usage controls.</div></div></section>
+  <section className="skills-section" id="skills"><div><span className="section-kicker">SKILLS ACADEMY</span><h2>Learn it. Practise it.<br/><span>Prove it.</span></h2><p>Build practical, job-ready skills through guided learning, projects and industry mentorship.</p></div><div className="skills-badge"><BookOpen size={24}/><span>Practical learning</span><strong>for every career path</strong></div></section>
+  <WebsiteRequestForm/>
+  <section className="cta-section" id="get-started"><div><span className="section-kicker">YOUR NEXT STEP STARTS HERE</span><h2>Let's build a stronger bridge<br/>between learning and work.</h2></div><a className="button button-light" href="mailto:hello@kenyaattachment.org">Get in touch <ArrowUpRight size={17}/></a></section></main>
+  {authMode&&<AuthDialog initialMode={authMode} onClose={()=>setAuthMode(null)}/>}<footer className="footer"><a className="brand" href="#"><span className="brand-mark"><GraduationCap size={22}/></span><span>Kenya<span className="brand-accent">Attach</span></span></a><p>Connecting education, industry and opportunity.</p><span>© {new Date().getFullYear()} Kenya Attachment Platform</span></footer></div>;
+}
 export default App;

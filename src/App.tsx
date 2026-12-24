@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
 import AuthDialog from './components/AuthDialog';
@@ -26,7 +26,7 @@ function App() {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setCurrentUser(session?.user ?? null));
     return () => listener.subscription.unsubscribe();
   }, []);
-  const openSignup = (event: React.MouseEvent<HTMLAnchorElement>) => { event.preventDefault(); setAuthMode('signup'); };
+  const openSignup = (event: MouseEvent<HTMLAnchorElement>) => { event.preventDefault(); setAuthMode('signup'); };
   const openLogin = (event: React.MouseEvent<HTMLAnchorElement>) => { event.preventDefault(); setAuthMode('login'); };
   return (
     <div className="site-shell">

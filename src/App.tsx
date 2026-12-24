@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent, type MouseEvent } from 'react';
 import type { User } from '@supabase/supabase-js';
 import { supabase } from './lib/supabase';
 import AuthDialog from './components/AuthDialog';
-import { ArrowRight, ArrowUpRight, BookOpen, Building2, CheckCircle2, GraduationCap, MapPin, ShieldCheck, Sparkles, Users, BriefcaseBusiness, Code2, FileText, ClipboardList, LogOut, PlusCircle, Globe, Send, Bell } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, Building2, CheckCircle2, GraduationCap, MapPin, ShieldCheck, Sparkles, Users, BriefcaseBusiness, Code2, FileText, ClipboardList, LogOut, Globe, Send, Bell } from 'lucide-react';
 
 const features = [
   { icon: BriefcaseBusiness, title: 'Find attachment opportunities', text: 'Discover verified opportunities matched to your course, skills and preferred location.' },

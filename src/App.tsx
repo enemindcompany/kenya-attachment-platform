@@ -1,3 +1,7 @@
+import { useEffect, useState } from 'react';
+import type { User } from '@supabase/supabase-js';
+import { supabase } from './lib/supabase';
+import AuthDialog from './components/AuthDialog';
 import { ArrowRight, ArrowUpRight, BookOpen, Building2, CheckCircle2, GraduationCap, MapPin, ShieldCheck, Sparkles, Users, BriefcaseBusiness, Code2 } from 'lucide-react';
 
 const features = [
@@ -14,6 +18,16 @@ const steps = [
 ];
 
 function App() {
+  const [authMode, setAuthMode] = useState<'signup' | 'login' | null>(null);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => setCurrentUser(data.session?.user ?? null));
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => setCurrentUser(session?.user ?? null));
+    return () => listener.subscription.unsubscribe();
+  }, []);
+  const openSignup = (event: React.MouseEvent<HTMLAnchorElement>) => { event.preventDefault(); setAuthMode('signup'); };
+  const openLogin = (event: React.MouseEvent<HTMLAnchorElement>) => { event.preventDefault(); setAuthMode('login'); };
   return (
     <div className="site-shell">
       <header className="topbar">
@@ -27,8 +41,8 @@ function App() {
           <a href="#skills">Skills academy</a>
         </nav>
         <div className="nav-actions">
-          <a className="login-link" href="#get-started">Log in</a>
-          <a className="button button-small" href="#get-started">Get started <ArrowUpRight size={16} /></a>
+          <a className="login-link" href="#login" onClick={openLogin}>{currentUser ? 'Account' : 'Log in'}</a>
+          <a className="button button-small" href="#signup" onClick={openSignup}>Get started <ArrowUpRight size={16} /></a>
         </div>
       </header>
 
@@ -39,7 +53,7 @@ function App() {
             <h1>From campus<br />to <span>career.</span></h1>
             <p className="hero-copy">One national platform connecting students, institutions and employers for industrial attachment, practical skills and career growth.</p>
             <div className="hero-actions">
-              <a className="button" href="#get-started">Explore the platform <ArrowRight size={17} /></a>
+              <a className="button" href="#signup" onClick={openSignup}>Explore the platform <ArrowRight size={17} /></a>
               <a className="text-link" href="#companies">I'm a company <ArrowUpRight size={16} /></a>
             </div>
             <div className="hero-trust">
@@ -82,7 +96,7 @@ function App() {
             {features.map(({ icon: Icon, title, text }) => (
               <article className="feature-card" key={title}>
                 <div className="feature-icon"><Icon size={22} /></div>
-                <h3>{title}</h3><p>{text}</p><a href="#get-started">Explore feature <ArrowUpRight size={15} /></a>
+                <h3>{title}</h3><p>{text}</p><a href="#signup" onClick={openSignup}>Explore feature <ArrowUpRight size={15} /></a>
               </article>
             ))}
           </div>
@@ -107,7 +121,7 @@ function App() {
             <h2>Bring your opportunities to the next generation.</h2>
             <p>Publish attachment vacancies, receive structured applications and work with institutions to support emerging talent.</p>
             <ul><li><CheckCircle2 /> Publish course-specific opportunities</li><li><CheckCircle2 /> Review and manage applications</li><li><CheckCircle2 /> Connect your website through our Company API</li></ul>
-            <a className="button" href="#get-started">Explore company portal <ArrowRight size={17} /></a>
+            <a className="button" href="#signup" onClick={openSignup}>Explore company portal <ArrowRight size={17} /></a>
           </div>
           <div className="api-panel">
             <div className="api-panel-head"><div><Code2 size={18} /> COMPANY API</div><span>INTEGRATION READY</span></div>
@@ -131,6 +145,7 @@ function App() {
         </section>
       </main>
 
+      {authMode && <AuthDialog initialMode={authMode} onClose={() => setAuthMode(null)} />}
       <footer className="footer"><a className="brand" href="#"><span className="brand-mark"><GraduationCap size={22} /></span><span>Kenya<span className="brand-accent">Attach</span></span></a><p>Connecting education, industry and opportunity.</p><span>© {new Date().getFullYear()} Kenya Attachment Platform</span></footer>
     </div>
   );

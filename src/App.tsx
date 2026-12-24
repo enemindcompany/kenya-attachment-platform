@@ -18,8 +18,7 @@ function App() {
     <div className="site-shell">
       <header className="topbar">
         <a className="brand" href="#" aria-label="Kenya Attachment Platform home">
-          <span className="brand-mark"><GraduationCap size={23} /></span>
-          <span>Kenya<span className="brand-accent">Attach</span></span>
+          <img className="brand-logo" src={`${import.meta.env.BASE_URL}enemind-logo.webp`} alt="Enemind" />
         </a>
         <nav className="nav-links">
           <a href="#how-it-works">How it works</a>

@@ -46,8 +46,8 @@ async function finishProfile(user: User) {
   }
 }
 
-export default function AuthDialog({ onClose }: { onClose: () => void }) {
-  const [mode, setMode] = useState<Mode>('signup');
+export default function AuthDialog({ onClose, initialMode = 'signup' }: { onClose: () => void; initialMode?: 'signup' | 'login' }) {
+  const [mode, setMode] = useState<Mode>(initialMode);
   const [role, setRole] = useState<AccountType>('student');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
